@@ -11,7 +11,39 @@ Sistema simples para planejar as refeições da semana. O usuário cadastra os a
 - **O que não entra:** login e múltiplos usuários, receitas, outros nutrientes (calorias, carboidratos, gorduras) e lista de compras.
 
 O sistema é formado por dois CRUDs (alimentos e marmitas) ligados por uma tabela de itens, em um banco de dados relacional.
+## Como executar
 
+Pré-requisito: **Node.js 20** ou mais novo (confira com `node -v`).
+
+1. Instalar as dependências:
+
+   ```bash
+   npm install
+   ```
+
+2. Iniciar o servidor (o banco SQLite é criado sozinho na primeira execução):
+
+   ```bash
+   npm start
+   ```
+
+   O sistema abre em http://localhost:3000.
+
+3. Rodar os testes e o lint (os mesmos que rodam no CI em todo Pull Request):
+
+   ```bash
+   npm test
+   ```
+
+   ```bash
+   npm run lint
+   ```
+
+O sistema não tem login. Para o histórico de alterações saber **quem** fez cada mudança, as requisições de criação, edição e exclusão enviam o nome no cabeçalho `X-Usuario`. Exemplo:
+
+```bash
+curl -X POST http://localhost:3000/alimentos -H "Content-Type: application/json" -H "X-Usuario: Matheus" -d '{"nome":"Frango","categoria":"Carne","proteina_100g":31}'
+```
 ## Equipe
 
 | Nome completo | GitHub | Papel | O que cobre bem | Por que esse papel |
