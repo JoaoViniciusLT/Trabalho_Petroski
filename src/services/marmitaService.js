@@ -1,6 +1,7 @@
 // Camada de serviço (Facade) das marmitas: a rota chama um método daqui e o serviço
 // coordena validação (RNF-01), repositórios e o cálculo da proteína (RF-04).
 const { ErroValidacao, ErroNaoEncontrado } = require('./erros');
+const { textoObrigatorio, idPositivo } = require('./validacao');
 
 const DIAS_SEMANA = [
   'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado', 'domingo',
@@ -22,10 +23,7 @@ function criarMarmitaService({
     if (!dados || typeof dados !== 'object') {
       throw new ErroValidacao('Envie os dados da marmita');
     }
-    const nome = typeof dados.nome === 'string' ? dados.nome.trim() : '';
-    if (nome.length === 0 || nome.length > 100) {
-      throw new ErroValidacao('Nome é obrigatório (até 100 caracteres)');
-    }
+    const nome = textoObrigatorio(dados.nome, 'Nome é obrigatório (até 100 caracteres)', 100);
     if (!DIAS_SEMANA.includes(dados.dia_semana)) {
       throw new ErroValidacao(`Dia da semana deve ser um destes: ${DIAS_SEMANA.join(', ')}`);
     }
@@ -39,16 +37,8 @@ function criarMarmitaService({
     return gramas;
   }
 
-  function validarId(id) {
-    const n = Number(id);
-    if (!Number.isInteger(n) || n <= 0) {
-      throw new ErroValidacao('Id inválido');
-    }
-    return n;
-  }
-
   function buscarMarmitaOuFalhar(id) {
-    const marmita = marmitaRepository.buscarPorId(validarId(id));
+    const marmita = marmitaRepository.buscarPorId(idPositivo(id));
     if (!marmita) {
       throw new ErroNaoEncontrado('Marmita não encontrada');
     }
@@ -56,7 +46,7 @@ function criarMarmitaService({
   }
 
   function buscarItemOuFalhar(marmitaId, itemId) {
-    const item = itemMarmitaRepository.buscarPorId(validarId(itemId));
+    const item = itemMarmitaRepository.buscarPorId(idPositivo(itemId));
     if (!item || item.marmita_id !== marmitaId) {
       throw new ErroNaoEncontrado('Item não encontrado nesta marmita');
     }
@@ -132,7 +122,7 @@ function criarMarmitaService({
     adicionarItem(marmitaId, dados, usuario) {
       const quem = historicoService.validarUsuario(usuario);
       const marmita = buscarMarmitaOuFalhar(marmitaId);
-      const alimentoId = validarId(dados && dados.alimento_id);
+      const alimentoId = idPositivo(dados && dados.alimento_id);
       const gramas = validarGramas(dados.gramas);
       if (!alimentoRepository.buscarPorId(alimentoId)) {
         throw new ErroNaoEncontrado('Alimento não encontrado');
