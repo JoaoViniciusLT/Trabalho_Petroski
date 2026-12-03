@@ -1,6 +1,6 @@
 # Arquitetura do UIMarmita
 
-Decisão completa em [ADR-001](adr/ADR-001-arquitetura-em-camadas.md).
+Decisões completas em [ADR-001](adr/ADR-001-arquitetura-em-camadas.md) (camadas) e [ADR-002](adr/ADR-002-historico-de-alteracoes.md) (histórico de alterações).
 
 ## Estilo
 
@@ -11,14 +11,18 @@ Aplicação única (monolito) em Node.js com Express, em três camadas: apresent
 ```mermaid
 flowchart TD
     U["Usuário<br/>(navegador no computador)"]
-    A["Camada de apresentação<br/>telas de alimentos e de marmitas"]
-    S["Camada de serviço (Facade)<br/>validação (RNF-01) e cálculo da proteína"]
-    R["Camada de repositório<br/>AlimentoRepository, MarmitaRepository, ItemMarmitaRepository"]
-    B[("Banco de dados relacional SQLite (RNF-02)<br/>alimento, marmita, item_marmita")]
+    A["Camada de apresentação<br/>public/ (tela) e src/routes/ (rotas HTTP)"]
+    S["Camada de serviço (Facade)<br/>AlimentoService, MarmitaService<br/>validação (RNF-01) e cálculo da proteína"]
+    H["HistoricoService (ADR-002)<br/>ponto central do histórico"]
+    R["Camada de repositório<br/>AlimentoRepository, MarmitaRepository,<br/>ItemMarmitaRepository, HistoricoRepository"]
+    B[("Banco de dados relacional SQLite (RNF-02)<br/>alimento, marmita, item_marmita, historico")]
 
     U --> A
     A --> S
+    A -->|GET /historico| H
+    S --> H
     S --> R
+    H --> R
     R --> B
 ```
 
@@ -27,7 +31,7 @@ flowchart TD
 | Bloco | Faz | Não faz |
 |-------|-----|---------|
 | Apresentação | Mostra telas, recebe dados do usuário e chama o serviço | Regra de negócio e SQL |
-| Serviço | Valida campos e números positivos (RNF-01) e calcula a proteína total da marmita | Acessar o banco direto |
+| Serviço | Valida campos e números positivos (RNF-01), calcula a proteína total da marmita e chama o `HistoricoService` em toda escrita (RF-06) | Acessar o banco direto |
 | Repositório | Cadastra, lista, edita e exclui dados no banco | Validar regras do sistema |
 | Banco relacional | Guarda os dados em tabelas ligadas por chave estrangeira (RNF-02) | Calcular a proteína |
 
@@ -36,8 +40,18 @@ flowchart TD
 - `alimento`: id, nome, categoria, proteina_100g
 - `marmita`: id, nome, dia_semana
 - `item_marmita`: id, marmita_id (chave estrangeira), alimento_id (chave estrangeira), gramas
+- `historico`: id, entidade, entidade_id, acao, usuario, data_hora, antes, depois (sem chave estrangeira, para o registro continuar depois da exclusão)
 
 Proteína da marmita = soma de (gramas do item / 100 x proteína por 100 g do alimento).
+
+## Onde fica cada bloco no código
+
+| Bloco | Pasta |
+|---|---|
+| Apresentação | `public/` (tela) e `src/routes/` |
+| Serviço | `src/services/` |
+| Repositório | `src/repositories/` |
+| Banco | `src/db/database.js` |
 
 ## Padrão de projeto
 
