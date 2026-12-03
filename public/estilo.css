@@ -1,0 +1,13 @@
+body { font-family: system-ui, sans-serif; margin: 0 auto; padding: 16px; max-width: 1100px; color: #222; background: #fafafa; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+section { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; }
+form { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+input, select, button { font: inherit; padding: 6px 8px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 6px; border-bottom: 1px solid #eee; vertical-align: top; }
+td button { margin-right: 4px; }
+#mensagem { min-height: 1.4em; font-weight: bold; }
+#mensagem.erro { color: #b00020; }
+#mensagem.ok { color: #1b5e20; }
+.mudanca { font-family: monospace; font-size: 0.85em; white-space: pre-wrap; }
+input.largo { min-width: 170px; }

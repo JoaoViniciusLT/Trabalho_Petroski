@@ -19,22 +19,40 @@ Cada integrante escreveu duas histórias. Formato: "Como …, quero …, para �
 
 ## Backlog priorizado
 
-Ordem definida pelo Product Owner (Matheus). Sem estimativa de horas nesta etapa.
+Ordem definida pelo Product Owner (Matheus). O que não termina na sprint volta ao backlog.
 
-| # | Descrição | Tipo | Sprint 1 |
-|---|---|---|---|
-| 1 | Montar a estrutura do projeto em camadas (Express, SQLite, Jest, ESLint) e o CI no GitHub Actions, conforme o ADR-001. | Arquitetura | ✅ |
-| 2 | H-01: cadastrar alimento. | História | ✅ |
-| 3 | H-05: criar marmita. | História | ✅ |
-| 4 | H-06: adicionar alimento à marmita. | História | ✅ |
-| 5 | H-07: ver a proteína total da marmita. | História | ✅ |
-| 6 | H-02, H-03 e H-04: listar, editar e excluir alimentos. | História | ✅ |
-| 7 | H-08 e H-10: ajustar itens e editar/excluir marmitas. | História | |
-| 8 | H-09: visão da semana por dia. | História | |
-| 9 | Escrever o README de execução (instalar, rodar, testar) e atualizar o diagrama de arquitetura. | Documentação | |
+| # | Descrição | Tipo | Sprint | Situação |
+|---|---|---|---|---|
+| 1 | Montar a estrutura do projeto em camadas (Express, SQLite, Jest, ESLint) e o CI no GitHub Actions, conforme o ADR-001. | Arquitetura | 1 | ✅ Feito |
+| 2 | H-01: cadastrar alimento. | História | 1 | ✅ Feito |
+| 3 | H-05: criar marmita. | História | 1 | ✅ Feito |
+| 4 | H-06: adicionar alimento à marmita. | História | 1 | ✅ Feito |
+| 5 | H-07: ver a proteína total da marmita (TDD). | História | 1 | ✅ Feito |
+| 6 | H-02, H-03 e H-04: listar, editar e excluir alimentos. | História | 1 | ✅ Feito |
+| 7 | **Mudança surpresa:** histórico de alterações (RF-06, RF-07, RNF-07), ADR-002. Entrou em 27/11. | História + Arquitetura | 2 | ✅ Feito |
+| 8 | H-08 e H-10: ajustar itens e editar/excluir marmitas. | História | 2 | ✅ Feito |
+| 9 | README de execução, diagrama atualizado, registro de IA e relatório de smells. | Documentação | 2 | ✅ Feito |
+| 10 | H-09: visão da semana por dia. | História | — | ⏸️ Adiada pelo PO para dar lugar à mudança surpresa |
 
-**Sprint 1 (2 semanas):** itens 1 a 6. O que não terminar volta ao backlog.
+**Sprint 1:** itens 1 a 6. **Sprint 2:** itens 7 a 9.
 
 ### Como sabemos que as histórias cobrem os requisitos essenciais?
 
-Cada RF e RNF aparece em pelo menos uma história (coluna "Requisitos"). O núcleo do sistema (cadastrar alimento → criar marmita → adicionar item → ver total) está todo na Sprint 1.
+Cada RF e RNF aparece em pelo menos uma história (coluna "Requisitos") e em pelo menos um teste (ver [docs/mudanca-historico.md](../docs/mudanca-historico.md), métrica de rastreabilidade). O núcleo do sistema (cadastrar alimento → criar marmita → adicionar item → ver total) foi feito na Sprint 1.
+
+## Riscos
+
+| Risco | Probabilidade | Impacto | Como o grupo reduz |
+|---|---|---|---|
+| Prazo curto até a entrega (03/12) | Alta | Alto | Escopo mínimo (H-09 adiada), tarefas pequenas, uma por PR. |
+| Integrantes com pouca prática em Node.js | Alta | Médio | Código pequeno, explicado em grupo; todos leem o código antes da prova. |
+| Código gerado por IA aceito sem entendimento | Média | Alto | Revisão humana em todo PR, testes escritos a partir dos critérios e registro de IA com o que foi corrigido. |
+| Créditos do Copilot acabarem | Média | Médio | Escrever spec, ADR e testes sem agente; sessões curtas; reserva para o revisor e correções finais. |
+| Conflitos de merge e `main` quebrada | Média | Médio | Branch por tarefa, `git pull` antes de começar, CI obrigatório no PR, regra de revert da convenção. |
+
+## Orçamento de créditos
+
+- Cota: **200 créditos por mês** por integrante com Copilot Student (informado pelo professor).
+- Spec, ADRs, critérios de aceitação e testes foram escritos **sem** créditos.
+- Reserva: os créditos restantes ficam para o **agente revisor** nos PRs finais (uma execução por PR) e para correções de última hora.
+- O consumo real de cada uso fica na coluna "Consumo" do [registro de IA](../docs/registro-ia.md).

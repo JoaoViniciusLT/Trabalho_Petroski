@@ -12,6 +12,70 @@ Sistema simples para planejar as refeições da semana. O usuário cadastra os a
 
 O sistema é formado por dois CRUDs (alimentos e marmitas) ligados por uma tabela de itens, em um banco de dados relacional.
 
+## Como executar
+
+Pré-requisito: **Node.js 20** ou mais novo (o CI usa o 22) (confira com `node -v`).
+
+1. Instalar as dependências:
+
+   ```bash
+   npm install
+   ```
+
+2. Iniciar o servidor (o banco SQLite é criado sozinho na primeira execução):
+
+   ```bash
+   npm start
+   ```
+
+   O sistema abre em http://localhost:3000.
+
+3. Rodar os testes e o lint (os mesmos que rodam no CI em todo Pull Request):
+
+   ```bash
+   npm test
+   ```
+
+   ```bash
+   npm run lint
+   ```
+
+O sistema não tem login. Para o histórico de alterações saber **quem** fez cada mudança, as requisições de criação, edição e exclusão enviam o nome no cabeçalho `X-Usuario`. Exemplo:
+
+```bash
+curl -X POST http://localhost:3000/alimentos -H "Content-Type: application/json" -H "X-Usuario: Matheus" -d '{"nome":"Frango","categoria":"Carne","proteina_100g":31}'
+```
+
+## Funcionalidades e API
+
+| Método e rota | O que faz | Requisito |
+|---|---|---|
+| `GET /alimentos`, `POST /alimentos`, `GET/PUT/DELETE /alimentos/:id` | CRUD de alimentos; recusa excluir alimento em uso | RF-01, RF-05 |
+| `GET /marmitas`, `POST /marmitas`, `GET/PUT/DELETE /marmitas/:id` | CRUD de marmitas, com a proteína total | RF-02, RF-04 |
+| `POST /marmitas/:id/itens`, `PUT/DELETE /marmitas/:id/itens/:itemId` | Adicionar, alterar e remover alimentos da marmita | RF-03 |
+| `GET /historico?entidade=alimento&entidade_id=1` | Consultar o histórico de alterações (filtros opcionais) | RF-07 |
+
+Toda criação, edição e exclusão exige o cabeçalho `X-Usuario` e fica no histórico (RF-06). A tela em http://localhost:3000 usa essas rotas.
+
+## Estrutura do código (ADR-001)
+
+```
+public/            tela (apresentação)
+src/routes/        rotas HTTP (apresentação)
+src/services/      regras de negócio: validação, cálculo da proteína, histórico (Facade)
+src/repositories/  único lugar com SQL
+src/db/            conexão SQLite e criação das tabelas
+tests/             testes automatizados (Jest + Supertest)
+```
+
+## Documentação
+
+- Requisitos: [specs/requisitos.md](specs/requisitos.md) · Backlog, riscos e créditos: [specs/backlog.md](specs/backlog.md) · Mini-spec: [specs/mini-spec.md](specs/mini-spec.md)
+- Arquitetura: [docs/arquitetura.md](docs/arquitetura.md) · [ADR-001](docs/adr/ADR-001-arquitetura-em-camadas.md) · [ADR-002](docs/adr/ADR-002-historico-de-alteracoes.md)
+- Mudança surpresa: [docs/mudanca-historico.md](docs/mudanca-historico.md)
+- Testes: [docs/plano-de-teste.md](docs/plano-de-teste.md) · Versionamento: [docs/convencao-versionamento.md](docs/convencao-versionamento.md)
+- IA: [docs/registro-ia.md](docs/registro-ia.md) · [docs/relatorio-smells.md](docs/relatorio-smells.md) · Agentes: [.github/copilot-instructions.md](.github/copilot-instructions.md), [.github/agents/](.github/agents/)
+
 ## Equipe
 
 | Nome completo | GitHub | Papel | O que cobre bem | Por que esse papel |
