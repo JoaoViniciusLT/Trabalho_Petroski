@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UIMarmita</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <header>
+    <h1>UIMarmita</h1>
+    <label>Seu nome (fica no histórico):
+      <input id="usuario" maxlength="50" placeholder="ex.: Matheus">
+    </label>
+  </header>
+
+  <p id="mensagem" role="status"></p>
+
+  <main>
+    <section>
+      <h2>Alimentos</h2>
+      <form id="form-alimento">
+        <input type="hidden" id="alimento-id">
+        <input id="alimento-nome" placeholder="Nome" maxlength="100" required>
+        <input id="alimento-categoria" placeholder="Categoria" maxlength="50" required>
+        <input id="alimento-proteina" class="largo" type="number" step="0.1" min="0" max="100" placeholder="Proteína / 100 g" required>
+        <button type="submit" id="alimento-salvar">Cadastrar</button>
+        <button type="button" id="alimento-cancelar" hidden>Cancelar edição</button>
+      </form>
+      <table>
+        <thead><tr><th>Nome</th><th>Categoria</th><th>Proteína / 100 g</th><th></th></tr></thead>
+        <tbody id="lista-alimentos"></tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Marmitas</h2>
+      <form id="form-marmita">
+        <input id="marmita-nome" placeholder="Nome (ex.: Almoço segunda)" maxlength="100" required>
+        <select id="marmita-dia" required></select>
+        <button type="submit">Criar marmita</button>
+      </form>
+      <table>
+        <thead><tr><th>Nome</th><th>Dia</th><th>Proteína total</th><th></th></tr></thead>
+        <tbody id="lista-marmitas"></tbody>
+      </table>
+
+      <div id="detalhe-marmita" hidden>
+        <h3 id="detalhe-titulo"></h3>
+        <form id="form-item">
+          <select id="item-alimento" required></select>
+          <input id="item-gramas" type="number" min="1" max="2000" step="1" placeholder="Gramas" required>
+          <button type="submit">Adicionar</button>
+        </form>
+        <table>
+          <thead><tr><th>Alimento</th><th>Gramas</th><th></th></tr></thead>
+          <tbody id="lista-itens"></tbody>
+        </table>
+        <p><strong>Proteína total: <span id="detalhe-total"></span> g</strong></p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Histórico de alterações</h2>
+      <button type="button" id="atualizar-historico">Atualizar</button>
+      <table>
+        <thead><tr><th>Quando</th><th>Quem</th><th>Ação</th><th>O quê</th><th>O que mudou</th></tr></thead>
+        <tbody id="lista-historico"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
