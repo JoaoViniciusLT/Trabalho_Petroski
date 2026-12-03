@@ -24,6 +24,7 @@ Antes de qualquer tarefa, leia:
 - A camada de cima só chama a camada logo abaixo.
 - A proteína total **nunca** é gravada no banco: ela é calculada na leitura (ver a armadilha em `specs/mini-spec.md`).
 - Arredondar a proteína para 1 casa decimal **só no resultado final**.
+- **Histórico (ADR-002):** toda operação de escrita (criar, editar, excluir) chama `historicoService.registrar(...)` dentro da mesma transação da operação. Nunca grave na tabela `historico` fora do `HistoricoRepository`. O nome de quem fez vem do cabeçalho `X-Usuario`.
 
 ## Padrão de projeto
 
@@ -61,6 +62,7 @@ Antes de dizer que uma tarefa terminou, rode `npm run lint` e `npm test`. Os doi
 - Não adicionar dependências novas no `package.json` sem pedir ao grupo.
 - Não alterar `specs/`, `docs/adr/` nem os critérios de aceitação: eles são escritos pelo grupo.
 - Não fazer commit direto na `main` nem integrar PR.
+- Não criar operação de escrita sem registrar no histórico e sem teste em `tests/historico.test.js`.
 - Não implementar nada que esteja fora do escopo (login, calorias, receitas, lista de compras).
 
 ## Agentes do projeto
