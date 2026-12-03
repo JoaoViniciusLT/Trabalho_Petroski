@@ -58,9 +58,9 @@ Todos os testes automatizados rodam no CI (GitHub Actions) com `npm test` em tod
 
 | Data | História | Critério / requisito testado | Resultado esperado | Resultado obtido | Aprovado? | Quem testou |
 |---|---|---|---|---|---|---|
-| 03/12/2026 | H-06 | Montar "Almoço segunda" com 150 g de Frango e 100 g de Arroz na tela | Proteína total 49,0 g | A marmita mostrou 49,0 g de proteína total | Sim | Matheus |
+| 03/12/2026 | H-06 | Montar "Almoço segunda" com 150 g de Frango e 100 g de Arroz na tela | Proteína total 49,0 g | A marmita mostrou 49,0 g de proteína total.Antes, com valores pesquisados (Frango 33 e Arroz 4,6), mostrou 54,1 g, que confere com a conta à mão; ao editar os alimentos, o total mudou sozinho | Sim | Matheus |
 | 03/12/2026 | RF-06/RF-07 | Criar, editar e excluir um alimento na tela e abrir o histórico | 3 registros com o nome digitado e o que mudou | 3 registros (criar, editar e excluir) com "Matheus", data e hora; a edição mostrou "proteina_100g: 13 → 12" | Sim | Matheus |
-| 03/12/2026 | RNF-05 | Pessoa que nunca usou monta uma marmita com 3 alimentos | Até 2 minutos, sem rolagem horizontal em 1366×768 | Montou "Almoço terça" com Frango, Arroz e Feijão em 1 min 35 s; sem rolagem horizontal em 1366×768; teve dúvida em escolher o alimento e quantidade em gramass | Sim | ANA (acompanhado pelo Matheus) |
+| 03/12/2026 | RNF-05 | Pessoa que nunca usou monta uma marmita com 3 alimentos | Até 2 minutos, sem rolagem horizontal em 1366×768 | Montou "Almoço terça" com Frango, Arroz e Feijão em 1 min 30 s; sem rolagem horizontal em 1366×768; teve dúvida em escolher o alimento e quantidade em gramass | Sim | ANA (acompanhado pelo Matheus) |
 
 ## 5. Critérios de aceitação das 3 histórias mais prioritárias
 
