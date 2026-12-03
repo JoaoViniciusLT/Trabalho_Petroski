@@ -2,7 +2,7 @@
 // valida (RNF-01) e conversa com o repositório. Nada de SQL nem de req/res aqui.
 const { ErroValidacao, ErroNaoEncontrado, ErroConflito } = require('./erros');
 
-function criarAlimentoService({ alimentoRepository }) {
+function criarAlimentoService({ alimentoRepository, historicoService, transacao }) {
   function validar(dados) {
     if (!dados || typeof dados !== 'object') {
       throw new ErroValidacao('Envie os dados do alimento');
@@ -47,16 +47,34 @@ function criarAlimentoService({ alimentoRepository }) {
       return buscarOuFalhar(id);
     },
 
-    cadastrar(dados) {
-      return alimentoRepository.inserir(validar(dados));
+    // Toda escrita: valida quem fez, grava e registra no histórico na mesma transação (ADR-002).
+    cadastrar(dados, usuario) {
+      const quem = historicoService.validarUsuario(usuario);
+      const valido = validar(dados);
+      return transacao(() => {
+        const criado = alimentoRepository.inserir(valido);
+        historicoService.registrar({
+          entidade: 'alimento', entidadeId: criado.id, acao: 'criar', usuario: quem, depois: criado,
+        });
+        return criado;
+      });
     },
 
-    editar(id, dados) {
+    editar(id, dados, usuario) {
+      const quem = historicoService.validarUsuario(usuario);
       const atual = buscarOuFalhar(id);
-      return alimentoRepository.atualizar(atual.id, validar(dados));
+      const valido = validar(dados);
+      return transacao(() => {
+        const editado = alimentoRepository.atualizar(atual.id, valido);
+        historicoService.registrar({
+          entidade: 'alimento', entidadeId: atual.id, acao: 'editar', usuario: quem, antes: atual, depois: editado,
+        });
+        return editado;
+      });
     },
 
-    excluir(id) {
+    excluir(id, usuario) {
+      const quem = historicoService.validarUsuario(usuario);
       const atual = buscarOuFalhar(id);
       const emUso = alimentoRepository.contarMarmitasQueUsam(atual.id);
       if (emUso > 0) {
@@ -65,7 +83,12 @@ function criarAlimentoService({ alimentoRepository }) {
           `Alimento usado em ${emUso} ${palavra}; remova-o das marmitas antes de excluir`,
         );
       }
-      alimentoRepository.excluir(atual.id);
+      transacao(() => {
+        alimentoRepository.excluir(atual.id);
+        historicoService.registrar({
+          entidade: 'alimento', entidadeId: atual.id, acao: 'excluir', usuario: quem, antes: atual,
+        });
+      });
     },
   };
 }

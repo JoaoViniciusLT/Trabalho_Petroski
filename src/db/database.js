@@ -45,4 +45,10 @@ function abrirBanco(arquivo = process.env.DB_FILE || 'marmita.db') {
   return db;
 }
 
-module.exports = { abrirBanco };
+// Devolve uma função que roda um bloco dentro de uma transação: se algo der erro,
+// nada do bloco fica gravado (usado pelo histórico, ADR-002).
+function criarTransacao(db) {
+  return (bloco) => db.transaction(bloco)();
+}
+
+module.exports = { abrirBanco, criarTransacao };

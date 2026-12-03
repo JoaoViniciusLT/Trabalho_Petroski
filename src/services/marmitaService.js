@@ -15,7 +15,9 @@ function calcularProteina(itens) {
   return Math.round(total * 10) / 10;
 }
 
-function criarMarmitaService({ marmitaRepository, itemMarmitaRepository, alimentoRepository }) {
+function criarMarmitaService({
+  marmitaRepository, itemMarmitaRepository, alimentoRepository, historicoService, transacao,
+}) {
   function validar(dados) {
     if (!dados || typeof dados !== 'object') {
       throw new ErroValidacao('Envie os dados da marmita');
@@ -83,22 +85,52 @@ function criarMarmitaService({ marmitaRepository, itemMarmitaRepository, aliment
       return detalhar(buscarMarmitaOuFalhar(id));
     },
 
-    criar(dados) {
-      return detalhar(marmitaRepository.inserir(validar(dados)));
+    // Toda escrita: valida quem fez, grava e registra no histórico na mesma transação (ADR-002).
+    criar(dados, usuario) {
+      const quem = historicoService.validarUsuario(usuario);
+      const valido = validar(dados);
+      return transacao(() => {
+        const criada = marmitaRepository.inserir(valido);
+        historicoService.registrar({
+          entidade: 'marmita', entidadeId: criada.id, acao: 'criar', usuario: quem, depois: criada,
+        });
+        return detalhar(criada);
+      });
     },
 
-    editar(id, dados) {
+    editar(id, dados, usuario) {
+      const quem = historicoService.validarUsuario(usuario);
       const atual = buscarMarmitaOuFalhar(id);
-      return detalhar(marmitaRepository.atualizar(atual.id, validar(dados)));
+      const valido = validar(dados);
+      return transacao(() => {
+        const editada = marmitaRepository.atualizar(atual.id, valido);
+        historicoService.registrar({
+          entidade: 'marmita', entidadeId: atual.id, acao: 'editar', usuario: quem, antes: atual, depois: editada,
+        });
+        return detalhar(editada);
+      });
     },
 
-    excluir(id) {
+    // Os itens saem junto com a marmita; cada um também fica registrado no histórico.
+    excluir(id, usuario) {
+      const quem = historicoService.validarUsuario(usuario);
       const atual = buscarMarmitaOuFalhar(id);
-      marmitaRepository.excluir(atual.id);
+      transacao(() => {
+        for (const item of itemMarmitaRepository.listarPorMarmita(atual.id)) {
+          historicoService.registrar({
+            entidade: 'item_marmita', entidadeId: item.id, acao: 'excluir', usuario: quem, antes: item,
+          });
+        }
+        marmitaRepository.excluir(atual.id);
+        historicoService.registrar({
+          entidade: 'marmita', entidadeId: atual.id, acao: 'excluir', usuario: quem, antes: atual,
+        });
+      });
     },
 
     // H-06: se o alimento já está na marmita, soma as gramas no item existente.
-    adicionarItem(marmitaId, dados) {
+    adicionarItem(marmitaId, dados, usuario) {
+      const quem = historicoService.validarUsuario(usuario);
       const marmita = buscarMarmitaOuFalhar(marmitaId);
       const alimentoId = validarId(dados && dados.alimento_id);
       const gramas = validarGramas(dados.gramas);
@@ -106,26 +138,49 @@ function criarMarmitaService({ marmitaRepository, itemMarmitaRepository, aliment
         throw new ErroNaoEncontrado('Alimento não encontrado');
       }
       const existente = itemMarmitaRepository.buscarPorMarmitaEAlimento(marmita.id, alimentoId);
-      if (existente) {
-        itemMarmitaRepository.atualizarGramas(existente.id, validarGramas(existente.gramas + gramas));
-      } else {
-        itemMarmitaRepository.inserir({ marmita_id: marmita.id, alimento_id: alimentoId, gramas });
-      }
-      return detalhar(marmita);
+      const novasGramas = existente ? validarGramas(existente.gramas + gramas) : gramas;
+      return transacao(() => {
+        if (existente) {
+          const editado = itemMarmitaRepository.atualizarGramas(existente.id, novasGramas);
+          historicoService.registrar({
+            entidade: 'item_marmita', entidadeId: existente.id, acao: 'editar', usuario: quem,
+            antes: existente, depois: editado,
+          });
+        } else {
+          const criado = itemMarmitaRepository.inserir({ marmita_id: marmita.id, alimento_id: alimentoId, gramas });
+          historicoService.registrar({
+            entidade: 'item_marmita', entidadeId: criado.id, acao: 'criar', usuario: quem, depois: criado,
+          });
+        }
+        return detalhar(marmita);
+      });
     },
 
-    alterarItem(marmitaId, itemId, dados) {
+    alterarItem(marmitaId, itemId, dados, usuario) {
+      const quem = historicoService.validarUsuario(usuario);
       const marmita = buscarMarmitaOuFalhar(marmitaId);
       const item = buscarItemOuFalhar(marmita.id, itemId);
-      itemMarmitaRepository.atualizarGramas(item.id, validarGramas(dados && dados.gramas));
-      return detalhar(marmita);
+      const gramas = validarGramas(dados && dados.gramas);
+      return transacao(() => {
+        const editado = itemMarmitaRepository.atualizarGramas(item.id, gramas);
+        historicoService.registrar({
+          entidade: 'item_marmita', entidadeId: item.id, acao: 'editar', usuario: quem, antes: item, depois: editado,
+        });
+        return detalhar(marmita);
+      });
     },
 
-    removerItem(marmitaId, itemId) {
+    removerItem(marmitaId, itemId, usuario) {
+      const quem = historicoService.validarUsuario(usuario);
       const marmita = buscarMarmitaOuFalhar(marmitaId);
       const item = buscarItemOuFalhar(marmita.id, itemId);
-      itemMarmitaRepository.excluir(item.id);
-      return detalhar(marmita);
+      return transacao(() => {
+        itemMarmitaRepository.excluir(item.id);
+        historicoService.registrar({
+          entidade: 'item_marmita', entidadeId: item.id, acao: 'excluir', usuario: quem, antes: item,
+        });
+        return detalhar(marmita);
+      });
     },
   };
 }
