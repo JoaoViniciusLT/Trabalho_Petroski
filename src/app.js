@@ -1,0 +1,30 @@
+// Monta a aplicação Express. Não chama listen(), para os testes usarem o app direto.
+const path = require('path');
+const express = require('express');
+
+function criarApp(db) {
+  const app = express();
+  app.disable('x-powered-by');
+  app.use(express.json({ limit: '10kb' }));
+  app.use(express.static(path.join(__dirname, '..', 'public')));
+
+  app.get('/saude', (_req, res) => res.json({ status: 'ok' }));
+
+  // As rotas de cada história são registradas aqui.
+
+  app.use((_req, res) => res.status(404).json({ erro: 'Rota não encontrada' }));
+
+  // Tratamento central de erros: erros de regra viram 400/404/409; o resto vira 500
+  // sem detalhes internos (para não expor o código ou o banco).
+  app.use((err, _req, res, _next) => {
+    if (err.status && err.status < 500) {
+      return res.status(err.status).json({ erro: err.message });
+    }
+    console.error(err);
+    return res.status(500).json({ erro: 'Erro interno' });
+  });
+
+  return { app, db };
+}
+
+module.exports = { criarApp };
