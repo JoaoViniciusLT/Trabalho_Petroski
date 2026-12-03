@@ -4,6 +4,10 @@ const express = require('express');
 const { criarAlimentoRepository } = require('./repositories/alimentoRepository');
 const { criarAlimentoService } = require('./services/alimentoService');
 const { criarRotasAlimento } = require('./routes/alimentoRoutes');
+const { criarMarmitaRepository } = require('./repositories/marmitaRepository');
+const { criarItemMarmitaRepository } = require('./repositories/itemMarmitaRepository');
+const { criarMarmitaService } = require('./services/marmitaService');
+const { criarRotasMarmita } = require('./routes/marmitaRoutes');
 
 function criarApp(db) {
   const app = express();
@@ -14,10 +18,15 @@ function criarApp(db) {
   app.get('/saude', (_req, res) => res.json({ status: 'ok' }));
 
   // As rotas de cada história são registradas aqui.
-  const alimentoService = criarAlimentoService({
-    alimentoRepository: criarAlimentoRepository(db),
+  const alimentoRepository = criarAlimentoRepository(db);
+  const alimentoService = criarAlimentoService({ alimentoRepository });
+  const marmitaService = criarMarmitaService({
+    marmitaRepository: criarMarmitaRepository(db),
+    itemMarmitaRepository: criarItemMarmitaRepository(db),
+    alimentoRepository,
   });
   app.use('/alimentos', criarRotasAlimento(alimentoService));
+  app.use('/marmitas', criarRotasMarmita(marmitaService));
 
   app.use((_req, res) => res.status(404).json({ erro: 'Rota não encontrada' }));
 

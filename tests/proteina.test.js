@@ -31,6 +31,8 @@ describe('H-07: proteína total da marmita (RF-04, RNF-04)', () => {
     [[{ gramas: 200, proteina_100g: 13 }, { gramas: 50, proteina_100g: 8.8 }], 30.4],
     [[{ gramas: 1, proteina_100g: 4 }], 0],
     [[{ gramas: 2000, proteina_100g: 100 }], 2000],
+    [[{ gramas: 175, proteina_100g: 23.6 }, { gramas: 80, proteina_100g: 3.5 }], 44.1],
+    [[{ gramas: 10, proteina_100g: 0.5 }, { gramas: 10, proteina_100g: 0.5 }], 0.1],
   ])('caso conferido à mão: %j = %p g', (itens, esperado) => {
     expect(calcularProteina(itens)).toBe(esperado);
   });
