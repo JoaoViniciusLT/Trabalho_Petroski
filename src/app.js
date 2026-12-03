@@ -1,6 +1,9 @@
 // Monta a aplicação Express. Não chama listen(), para os testes usarem o app direto.
 const path = require('path');
 const express = require('express');
+const { criarAlimentoRepository } = require('./repositories/alimentoRepository');
+const { criarAlimentoService } = require('./services/alimentoService');
+const { criarRotasAlimento } = require('./routes/alimentoRoutes');
 
 function criarApp(db) {
   const app = express();
@@ -11,6 +14,10 @@ function criarApp(db) {
   app.get('/saude', (_req, res) => res.json({ status: 'ok' }));
 
   // As rotas de cada história são registradas aqui.
+  const alimentoService = criarAlimentoService({
+    alimentoRepository: criarAlimentoRepository(db),
+  });
+  app.use('/alimentos', criarRotasAlimento(alimentoService));
 
   app.use((_req, res) => res.status(404).json({ erro: 'Rota não encontrada' }));
 
