@@ -1,5 +1,6 @@
 // Camada de apresentação: só traduz HTTP <-> serviço. Sem regra e sem SQL (ADR-001).
 const express = require('express');
+const { lerUsuario } = require('./usuario');
 
 function criarRotasAlimento(alimentoService) {
   const router = express.Router();
@@ -13,15 +14,15 @@ function criarRotasAlimento(alimentoService) {
   });
 
   router.post('/', (req, res) => {
-    res.status(201).json(alimentoService.cadastrar(req.body));
+    res.status(201).json(alimentoService.cadastrar(req.body, lerUsuario(req)));
   });
 
   router.put('/:id', (req, res) => {
-    res.json(alimentoService.editar(req.params.id, req.body));
+    res.json(alimentoService.editar(req.params.id, req.body, lerUsuario(req)));
   });
 
   router.delete('/:id', (req, res) => {
-    alimentoService.excluir(req.params.id);
+    alimentoService.excluir(req.params.id, lerUsuario(req));
     res.status(204).end();
   });
 
