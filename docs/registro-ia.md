@@ -2,7 +2,7 @@
 
 Uma linha por uso de IA no projeto (Copilot, Claude ou outra). O que importa é a **decisão do grupo**: o que foi aceito, corrigido ou rejeitado, e por quê. O agente propõe; o grupo decide e responde.
 
-**Como preencher:** quem usou a IA acrescenta a linha no mesmo PR da tarefa. "Consumo" é o valor aproximado do painel de uso do Copilot (em créditos); para ferramentas fora do Copilot, escreva "0 créditos Copilot" e o nome da ferramenta.
+**Como preencher:** quem usou a IA acrescenta a linha no mesmo PR da tarefa. Quem **revisou** um PR com código gerado também registra aqui o que aceitou, corrigiu ou rejeitou na revisão. "Consumo" é o valor aproximado do painel de uso do Copilot (em créditos); para ferramentas fora do Copilot, escreva "0 créditos Copilot" e o nome da ferramenta.
 
 | Data | Quem usou | Ferramenta | Tarefa | O que foi pedido | Resultado | Por quê | Consumo |
 |---|---|---|---|---|---|---|---|
@@ -12,3 +12,7 @@ Uma linha por uso de IA no projeto (Copilot, Claude ou outra). O que importa é 
 | 19/11/2026 | João Vitor | Claude | E10, agentes | Rascunhar as instruções do Copilot e os agentes implementador e revisor | Aceito com correções | Ajustado ao ADR-001 aprovado (Facade, tabelas no singular, camada de apresentação). O arquivo de instruções foi movido para `.github/` porque o Copilot não o lê dentro de `agents/`. | 0 créditos Copilot |
 | 20/11/2026 | João Vitor | Claude | E7, plano de teste | Rascunhar o plano de teste e a tabela história × critérios | Aceito com revisão | Critérios conferidos com os requisitos; cronograma e responsáveis definidos pelo grupo. | 0 créditos Copilot |
 | 02/12/2026 | João Vitor | Claude | Planejamento da entrega final | Comparar o repositório com a rubrica e o exercício B02E05 e dividir as tarefas | Aceito | Mostrou que faltavam código, testes, CI e os documentos da mudança; a divisão de tarefas foi combinada no grupo. | 0 créditos Copilot |
+| 02/12/2026 | João Vitor | Claude | Código do sistema (base, alimentos, marmitas, histórico, tela) | Gerar o código em camadas seguindo ADR-001, ADR-002, a spec e os critérios do plano de teste, com testes | Aceito com correções | Revisado por partes, cada integrante com a sua parte no PR. **Corrigido:** a mensagem do RF-05 saiu como "marmita(s)", diferente da spec ("1 marmita"); ajustada para bater com `specs/requisitos.md`. **Corrigido:** os testes do H-07 tinham 8 casos e o RNF-04 pede 10; acrescentados 2 casos conferidos à mão. | 0 créditos Copilot |
+| 02/12/2026 | João Vitor | Claude | TDD do H-07 | Escrever os testes do cálculo antes da implementação | Aceito | O primeiro commit tem só os testes, que falharam ("Cannot find module marmitaService"); a implementação veio no commit seguinte. | 0 créditos Copilot |
+| 02/12/2026 | João Vitor | Claude | Mudança surpresa (B02E05) | Rascunhar análise de impacto, RF-06, RF-07, RNF-07 e ADR-002 | Aceito com revisão | A decisão "ponto central × espalhado" e o adiamento da H-09 foram confirmados pelo grupo (PO). | 0 créditos Copilot |
+| 02/12/2026 | João Vitor | Claude | Relatório de smells | Analisar o código gerado e refatorar | Aceito | A própria análise encontrou generalidade especulativa no código gerado (parâmetro `agora` sem uso), que foi **removida**; a duplicação de validação foi extraída para `validacao.js`. 70 testes passando antes e depois. | 0 créditos Copilot |
